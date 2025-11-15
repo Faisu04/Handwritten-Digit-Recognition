@@ -1,0 +1,43 @@
+body {
+  text-align: center;
+  font-family: Arial;
+  background: #f9f9f9;
+}
+
+h1 {
+  color: #222;
+  margin-top: 30px;
+}
+
+form {
+  margin: 20px auto;
+}
+
+input[type="file"] {
+  margin: 10px;
+}
+
+button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+#preview {
+  width: 150px;
+  margin-top: 20px;
+  border: 2px solid #333;
+}
+
+#result {
+  font-size: 22px;
+  color: #111;
+  margin-top: 15px;
+}

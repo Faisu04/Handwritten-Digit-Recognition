@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Digit Handwritten Recognition</title>
+<style>
+body { font-family: Arial; text-align: center; background: #f4f4f4; margin-top: 50px; }
+canvas { border: 2px solid black; background: white; cursor: crosshair; margin-top: 10px; }
+button { margin: 10px; padding: 10px 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>🧠 Multi-Digit Recognition</h1>
+
+<!-- Canvas -->
+<h3>Draw digits</h3>
+<canvas id="canvas" width="280" height="280"></canvas><br>
+<button id="clearBtn">Clear</button>
+<button id="predictCanvasBtn">Predict Drawn Digits</button>
+
+<hr>
+
+<!-- File upload -->
+<h3>Or upload an image</h3>
+<form id="uploadForm" enctype="multipart/form-data">
+  <input type="file" name="file" accept="image/*" required>
+  <button type="submit">Predict Uploaded Image</button>
+</form>
+
+<h2 id="result"></h2>
+
+<script>
+// Canvas drawing
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = 'white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.strokeStyle = 'black';
+let drawing = false;
+canvas.addEventListener('mousedown', ()=>drawing=true);
+canvas.addEventListener('mouseup', ()=>{drawing=false; ctx.beginPath();});
+canvas.addEventListener('mousemove', draw);
+function draw(e){ if(!drawing) return; ctx.lineTo(e.offsetX,e.offsetY); ctx.stroke(); ctx.beginPath(); ctx.moveTo(e.offsetX,e.offsetY); }
+
+document.getElementById('clearBtn').onclick = ()=>{
+    ctx.fillStyle = 'white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    document.getElementById('result').innerText = '';
+}
+
+// Predict from canvas
+document.getElementById('predictCanvasBtn').onclick = async ()=>{
+    const dataURL = canvas.toDataURL('image/png');
+    const formData = new FormData();
+    formData.append('canvasImage', dataURL);
+    const res = await fetch('/predict', {method:'POST', body:formData});
+    const data = await res.json();
+    document.getElementById('result').innerText = "Predicted Number: "+data.prediction;
+}
+
+// Predict from upload
+document.getElementById('uploadForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const formData = new FormData(document.getElementById('uploadForm'));
+    const res = await fetch('/predict', {method:'POST', body:formData});
+    const data = await res.json();
+    document.getElementById('result').innerText = "Predicted Number: "+data.prediction;
+}
+</script>
+</body>
+</html>
